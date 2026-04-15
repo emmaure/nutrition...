@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riddle Generator Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2ff;
+      display: flex;
+      justify-content: center;
+      padding: 30px;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 650px;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .riddle-box {
+      background: #f8fafc;
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+    }
+
+    .scores {
+      display: flex;
+      justify-content: space-between;
+      margin: 15px 0;
+      font-weight: bold;
+      gap: 10px;
+    }
+
+    .score-card {
+      flex: 1;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+
+    .message {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 12px;
+      min-height: 24px;
+    }
+
+    .answer {
+      text-align: center;
+      margin-top: 10px;
+      color: #2563eb;
+      font-weight: bold;
+      min-height: 24px;
+    }
+
+    .turn {
+      text-align: center;
+      font-weight: bold;
+      margin: 10px 0 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Riddle Generator Game</h1>
+
+    <label for="category">Choose a category:</label>
+    <select id="category">
+      <option value="all">All</option>
+      <option value="animals">Animals</option>
+      <option value="food">Food</option>
+      <option value="objects">Objects</option>
+    </select>
+
+    <label for="winScore">Winning Score:</label>
+    <input type="number" id="winScore" value="3" min="1" />
+
+    <div class="scores">
+      <div class="score-card">Player 1: <span id="score1">0</span></div>
+      <div class="score-card">Player 2: <span id="score2">0</span></div>
+    </div>
+
+    <div class="turn">Current Turn: <span id="currentPlayer">Player 1</span></div>
+
+    <button id="generateBtn" type="button">Generate Riddle</button>
+
+    <div class="riddle-box" id="riddleText">Click "Generate Riddle" to start.</div>
+
+    <input type="text" id="answerInput" placeholder="Type your answer here" />
+    <button id="submitBtn" type="button">Submit Answer</button>
+    <button id="showAnswerBtn" type="button">Show Answer</button>
+
+    <div class="message" id="message"></div>
+    <div class="answer" id="answerReveal"></div>
+  </div>
+
+  <script>
+    const riddles = [
+      { category: "animals", question: "What animal is full of keys but can't open a door?", answer: "monkey" },
+      { category: "food", question: "What kind of room can you eat?", answer: "mushroom" },
+      { category: "objects", question: "I have hands but cannot clap. What am I?", answer: "clock" },
+      { category: "objects", question: "The more you take away, the bigger I get. What am I?", answer: "hole" },
+      { category: "food", question: "What has to be broken before you can use it?", answer: "egg" },
+      { category: "animals", question: "I hop around and say ribbit. What am I?", answer: "frog" }
+    ];
+
+    let currentRiddle = null;
+    let player1Score = 0;
+    let player2Score = 0;
+    let currentPlayer = 1;
+    let gameOver = false;
+
+    const category = document.getElementById("category");
+    const winScore = document.getElementById("winScore");
+    const generateBtn = document.getElementById("generateBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const showAnswerBtn = document.getElementById("showAnswerBtn");
+    const riddleText = document.getElementById("riddleText");
+    const answerInput = document.getElementById("answerInput");
+    const message = document.getElementById("message");
+    const answerReveal = document.getElementById("answerReveal");
+    const score1 = document.getElementById("score1");
+    const score2 = document.getElementById("score2");
+    const currentPlayerText = document.getElementById("currentPlayer");
+
+    function getFilteredRiddles() {
+      if (category.value === "all") {
+        return riddles;
+      }
+      return riddles.filter(riddle => riddle.category === category.value);
+    }
+
+    function generateRiddle() {
+      if (gameOver) {
+        return;
+      }
+
+      const filteredRiddles = getFilteredRiddles();
+
+      if (filteredRiddles.length === 0) {
+        riddleText.textContent = "No riddles available for this category.";
+        currentRiddle = null;
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * filteredRiddles.length);
+      currentRiddle = filteredRiddles[randomIndex];
+
+      riddleText.textContent = currentRiddle.question;
+      message.textContent = "";
+      answerReveal.textContent = "";
+      answerInput.value = "";
+    }
+
+    function switchPlayer() {
+      currentPlayer = currentPlayer === 1 ? 2 : 1;
+      currentPlayerText.textContent = currentPlayer === 1 ? "Player 1" : "Player 2";
+    }
+
+    function checkWinner() {
+      const targetScore = parseInt(winScore.value);
+
+      if (player1Score >= targetScore) {
+        message.textContent = "🎉 Player 1 wins the game!";
+        gameOver = true;
+      } else if (player2Score >= targetScore) {
+        message.textContent = "🎉 Player 2 wins the game!";
+        gameOver = true;
+      }
+    }
+
+    generateBtn.addEventListener("click", generateRiddle);
+
+    submitBtn.addEventListener("click", function () {
+      if (!currentRiddle || gameOver) {
+        message.textContent = "Generate a riddle first.";
+        return;
+      }
+
+      const userAnswer = answerInput.value.trim().toLowerCase();
+      const correctAnswer = currentRiddle.answer.trim().toLowerCase();
+
+      if (userAnswer === "") {
+        message.textContent = "Please type an answer first.";
+        return;
+      }
+
+      if (userAnswer === correctAnswer) {
+        message.textContent = "✅ Correct!";
+        answerReveal.textContent = "";
+
+        if (currentPlayer === 1) {
+          player1Score++;
+          score1.textContent = player1Score;
+        } else {
+          player2Score++;
+          score2.textContent = player2Score;
+        }
+
+        checkWinner();
+
+        if (!gameOver) {
+          currentRiddle = null;
+          riddleText.textContent = 'Click "Generate Riddle" for the next one.';
+          answerInput.value = "";
+          switchPlayer();
+        }
+      } else {
+        message.textContent = "❌ Incorrect. Try again or click Show Answer.";
+      }
+    });
+
+    showAnswerBtn.addEventListener("click", function () {
+      if (!currentRiddle || gameOver) {
+        message.textContent = "Generate a riddle first.";
+        return;
+      }
+
+      answerReveal.textContent = "Answer: " + currentRiddle.answer;
+      message.textContent = "Turn over.";
+
+      currentRiddle = null;
+      riddleText.textContent = 'Click "Generate Riddle" for the next one.';
+      answerInput.value = "";
+
+      if (!gameOver) {
+        switchPlayer();
+      }
+    });
+  </script>
+</body>
+</html>
